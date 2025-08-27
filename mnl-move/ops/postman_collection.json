@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "MNL Move API",
+    "description": "API collection for MNL Move delivery service",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+639171234567\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/otp",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "otp"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('token', response.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"phone\": \"+639171234567\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pricing",
+      "item": [
+        {
+          "name": "Get Quote",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/pricing/quote?pickup=14.7897,120.9758&dropoff=14.7947,120.9858&vehicle_type=motorcycle",
+              "host": ["{{baseUrl}}"],
+              "path": ["pricing", "quote"],
+              "query": [
+                {
+                  "key": "pickup",
+                  "value": "14.7897,120.9758"
+                },
+                {
+                  "key": "dropoff",
+                  "value": "14.7947,120.9858"
+                },
+                {
+                  "key": "vehicle_type",
+                  "value": "motorcycle"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickup_point\": { \"lat\": 14.7897, \"lng\": 120.9758 },\n  \"dropoff_point\": { \"lat\": 14.7947, \"lng\": 120.9858 },\n  \"pickup_address\": \"Poblacion, San Miguel, Bulacan\",\n  \"dropoff_address\": \"Bagbaguin, San Miguel, Bulacan\",\n  \"vehicle_type\": \"motorcycle\",\n  \"notes\": \"Handle with care\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          }
+        },
+        {
+          "name": "Get Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Driver",
+      "item": [
+        {
+          "name": "Go Online",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_online\": true,\n  \"location\": { \"lat\": 14.7897, \"lng\": 120.9758 }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/drivers/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "status"]
+            }
+          }
+        },
+        {
+          "name": "Get Nearby Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/drivers/nearby-bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["drivers", "nearby-bookings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Service Area",
+      "item": [
+        {
+          "name": "Get Service Area",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/service-area",
+              "host": ["{{baseUrl}}"],
+              "path": ["service-area"]
+            }
+          }
+        },
+        {
+          "name": "Check Point in Service Area",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/service-area/check?lat=14.7897&lng=120.9758",
+              "host": ["{{baseUrl}}"],
+              "path": ["service-area", "check"],
+              "query": [
+                {
+                  "key": "lat",
+                  "value": "14.7897"
+                },
+                {
+                  "key": "lng",
+                  "value": "120.9758"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
